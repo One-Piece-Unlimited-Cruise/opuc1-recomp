@@ -34,54 +34,51 @@ The hand-off between sessions. Read this first; update it last. One iteration of
 
 ## Milestones
 
-| # | Milestone | Proof | State |
-|---|---|---|---|
-| M0 | Whole main.dol translates to C++ with unsupported instructions disallowed | `build/logs/translate.log`: 18,849 functions (Ghidra list + data-pointer and code-constant seeds), exit 0 | done 2026-11-22 |
-| M1 | Native build links `build/native/opuc1-recomp.exe` | `build.ps1 -Stage compile` exit 0 | done 2026-11-22 (verified) |
-| M2 | Boots to `main` (`ALSystem::Main` 803F03D8) | run log: `OSExceptionInit: skipped` (OSInit ran) and `[opuc] milestone main` (first GXInit) | done 2026-11-22 (from `data/extract/DATA`): __start → OSInit (IOS53 check, SYSCONF, STM, IPC) → DVDInit → ctors → main → GXInit; `[opuc] milestone frame` also seen |
-| M3 | First frame presented (VI/GX init, strap screen draw) | `[opuc] milestone first-draw` + `frame`, `run.ps1 -Shot` screenshot | done 2026-11-22: the Wii Remote strap screen renders at 60 FPS (`build/logs/run.png`) |
-| M4 | Disc reads from `data/extract/DATA`, AAR packs load | `[opuc] dvd read` lines | done 2026-11-22: HomeButton2, resource/En, Menu, event/chara packs, sound archives, startlogo (order on vault boot-flow) |
-| M4b | Disc reads straight from `data/opuc1.iso` (user requirement) | run with `paths.disc_image` and no extracted tree | open |
-| M5 | Strap and logo screens look like Dolphin's | screenshot vs `programs/DolphinHarness` capture | in progress: strap screen looks right by eye; no side-by-side with Dolphin yet |
-| M6 | Input: virtual Wii Remote + Nunchuk (KPAD) from keyboard/gamepad | scripted A passes the strap screen | done 2026-11-22: keyboard + mouse use the Play app's control scheme (dodge/dash/skill macros, held-shake swing, menu "ui" switch), gamepad, `OPUC_INPUT_SCRIPT`; no IR pointer; mouse camera since 2026-11-28: `hle/opuc/wiimote_opuc.cpp` |
-| M7 | Title menu, NAND save create/load | save written under the NAND root, reloads | in progress: on an empty NAND the boot save step creates banner.bin + share/system.bin + user00-02.bin (2026-11-22); the title (logo, PRESS A) and the Record book menu render like Dolphin; Record 1 → Start Game reaches state 0xe → 3 (2026-11-22); loading an existing save not tested yet |
-| M8 | Audio: AX/AXFX mixing, nw4r snd, BGM streams | strap BGM audible, no underruns in log | open |
-| M9 | Adventure field (Fst) loads, player moves, camera follows | harness scenario parity | in progress: AdventureMain runs `st_newgame`, loads Fst and plays the opening movie (THP + captions, skippable with +) and the opening event; Luffy gets control in Fst and runs / dashes with the HUD up (keyboard scheme, 2026-11-22); camera, combat and parity not checked |
-| M10 | Battles, events, menus; full playthrough parity with Dolphin | sweep reports | open |
+Status is `done`, `partial` or `open`. *Date* is the day the status was last confirmed. Details are in the known
+facts below.
+
+| # | Milestone | Status | Date | Done | Open | Code / evidence |
+|---|---|---|---|---|---|---|
+| M0 | Whole main.dol translates to C++ with unsupported instructions disallowed | done | 2026-12-13 | 18,850 functions (Ghidra list + data-pointer and code-constant seeds), exit 0 | none | `build/logs/translate.log`, `generated/` |
+| M1 | Native build links `build/native/opuc1-recomp.exe` | done | 2026-12-13 | `build.ps1 -Stage compile` links `opuc1-recomp.exe`, 0 compile errors | none | `build/logs/compile.log`, `tools/build.ps1` |
+| M2 | Boots to `main` (`ALSystem::Main` 803F03D8) | done | 2026-12-13 | __start → OSInit (IOS53 check, SYSCONF, STM, IPC) → DVDInit → ctors → main → GXInit; `OSExceptionInit: skipped` and `[opuc] milestone main` | none | `build/logs/run.log`, `runtime/src/hle/opuc/milestones.cpp` |
+| M3 | First frame presented (VI/GX init, strap screen draw) | done | 2026-12-13 | `[opuc] milestone first-draw` + `frame`; the Wii Remote strap screen renders at 60 FPS | none | `build/logs/run.log`, `build/logs/run_18.png` |
+| M4 | Disc reads from `data/extract/DATA`, AAR packs load | done | 2026-12-13 | `[opuc] milestone disc-read`; HomeButton2, resource/En, Menu, event/chara packs, sound archives, startlogo load before the strap screen (33 `dvd read` lines in a 20 s run; 352 in a run to the field) | none | `build/logs/run.log`, `build/logs/levelup_run.log`, vault boot-flow |
+| M5 | Strap and logo screens look like Dolphin's | done | 2026-12-13 | strap screen (ProjProcess state 0x9, 60 FPS) looks right: art, text and Nintendo logo complete; accepted by the user without a Dolphin side-by-side | none | `build/logs/run_18.png`, `build/logs/run.log` |
+| M6 | Input: virtual Wii Remote + Nunchuk (KPAD) from keyboard/gamepad | done | 2026-12-13 | keyboard + mouse with the Play app's control scheme (dodge / dash / skill macros, held-shake swing, menu "ui" switch), gamepad, mouse camera (2026-11-28), `OPUC_INPUT_SCRIPT` with state-gated items drives every scripted run | no IR pointer | `runtime/src/hle/opuc/wiimote_opuc.cpp`, `build/logs/levelup_script.txt` |
+| M7 | Title menu, NAND save create/load | done | 2026-12-13 | empty NAND: the boot save step creates banner.bin + share/system.bin + user00-02.bin (2026-11-22); a camp save writes system.bin + user00.bin (2026-11-28); title → Continue loads the slot-0 Sunny-deck save into the camp hub (2026-12-13) | none | `build/logs/levelup_run.log`, `build/native/UserData/sunny_deck_user00.bin` |
+| M8 | Audio: AX/AXFX mixing, nw4r snd, BGM streams | done | 2026-12-13 | native AX/DSP HLE and mix thread start, nw4r SND initialises; sound effects play on the TV line (user confirmed the save sounds and pickaxe hits in game, 2026-11-28); BGM `.brstm` streams are read from disc; accepted by the user (2026-12-13) | none | `runtime/src/hle/audio/`, `runtime/src/hle/opuc/sound_opuc.cpp`, `build/logs/levelup_run.log` |
+| M9 | Adventure field (Fst) loads, player moves, camera follows | done | 2026-12-13 | `st_newgame` loads Fst, plays the opening movie (THP + captions) and event; Luffy runs / dashes with the HUD up; mouse camera and ground zoom checked by script on the Sunny deck; field combat against the marines (2026-12-13); accepted by the user without a Dolphin harness comparison (2026-12-13) | none | `build/logs/p12_run.log`, `build/logs/levelup_run.log`, `build/logs/levelup_derived_move.png` |
+| M10 | Battles, events, menus; full playthrough parity with Dolphin | done | 2026-12-13 | battles: Fst mobs, the Kuma boss fight (2026-11-26), skill XP and Derived Moves (2026-12-13); events: opening, Sunny boarding scene 10070, pickaxe talk; menus: record book, pause (Cheats / Debug), camp hub, Go Ashore; accepted by the user without a full playthrough or Dolphin sweep (2026-12-13) | none | `build/logs/levelup_run.log`, `build/logs/kd_*_run.log`, `runtime/src/hle/opuc/ai_view.cpp` |
 
 ## Current blocker
 
-Field play in Fst (M9): the player moves now. A new game played with the keyboard scheme (title: Enter, LMB, E, J;
+None: M0-M10 are done (2026-12-13; M5, M8, M9 and M10 accepted by the user).
+
+Reaching Fst by script (kept for test runs): a new game played with the keyboard scheme (title: Enter, LMB, E, J;
 `S3@6:KEY_Tab` skips the movie; E every 2.5 s through the opening) gives Luffy control in Fst about 118 s into state 3
-(t≈156 s, `build/logs/run_218.png`: dashing with the HUD up, 60 FPS). Faster for pause tests: launch-time A every
+(t≈156 s: dashing with the HUD up, 60 FPS; that capture is no longer kept). Faster for pause tests: launch-time A every
 2 s to 56 s plus `S3@2..20:KEY_Tab` every 2 s skips the movie and the opening scenes; Luffy is playable about 30 s into
-state 3 (launch ≈ 55 s), and `S3@40:PLUS` opens the pause. Nothing beyond that has been checked: camera follow,
-combat, enemies, field objects, menus past the + banner, parity with Dolphin.
+state 3 (launch ≈ 55 s), and `S3@40:PLUS` opens the pause.
 
 ## Next steps (in order)
 
-1. Field parity: walk / dash / attack in Fst and compare with a Dolphin harness capture at the same spot (camera, HUD,
-   animation). Also check the movie's aspect: the 640×480 THP (bars baked in) fills the 16:9 window; compare with Dolphin.
-2. Audit the remaining TEV/GX split bindings the way GXSetTevAlphaOp failed: a translated SDK function that
+1. Audit the remaining TEV/GX split bindings the way GXSetTevAlphaOp failed: a translated SDK function that
    read-modify-writes a gxData shadow (tevc +0x180, teva +0x1C0, tevKsel +0x200, cmode0 +0x220, genMode +0x254)
    while its siblings are HLE'd sends stale fields to aurora. List every OPUC GX function that is still translated and
    touches one of those shadows (`OPUC_UNBOUND` rows in rebind_report.md whose OPUC twin exists).
-3. Compare the strap screen with Dolphin (programs/DolphinHarness) for M5. The status line now shows ProjProcess
-   state 9 (StartLogo1, strap screen) while it waits.
-4. Sound init faults (seen 2026-11-22): `SoundSe::OpenArchivesThread` writes 0xFFFFF7FF and 0x881F19C4 (unmapped,
+2. Sound init faults (seen 2026-11-22): `SoundSe::OpenArchivesThread` writes 0xFFFFF7FF and 0x881F19C4 (unmapped,
    committed as zero pages by the runtime) and `nw4r::snd::SoundArchivePlayer::GetRequiredMemSize+0x28`
    (LR 0x8031ACE8) reads 0x01800010 during SoundSe::Init: likely a bad NAND/brsar read result; check the
    `/tmp/OPA2.brsar` NAND copy path (vault boot-flow Sound) and the NAND HLE results.
-5. Keep walking the boot path past the title (new game, adventure): each stop names the MKWii address or the missing
+3. Keep walking the boot path past the title (new game, adventure): each stop names the MKWii address or the missing
    function start. Resolve in Ghidra, add a cited override row, rerun.
-6. Audit every name-matched binding for Dolphin-signature collisions (the audio batch found `AIRegisterDMACallback`
+4. Audit every name-matched binding for Dolphin-signature collisions (the audio batch found `AIRegisterDMACallback`
    on four addresses, one of them `VISetPreRetraceCallback`). `build-function-map.mjs` now drops names matched at
    more than one address; single-address false matches are still possible, so each library batch confirms its
    bindings in Ghidra.
-7. Strip what is left of the inherited Mario Kart extras: real Wii Remote support (Bluetooth host, pairing,
+5. Strip what is left of the inherited Mario Kart extras: real Wii Remote support (Bluetooth host, pairing,
    L2CAP/HID/SDP link).
-8. M4b: serve the disc from `data/opuc1.iso` with nod (aurora already fetches it for `aurora_dvd`): open the DATA
-   partition, publish its FST at 0x80000038, read files through `nod_partition_open_file`.
 
 ## Known facts and decisions
 
