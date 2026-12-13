@@ -130,8 +130,9 @@ state 3 (launch ≈ 55 s), and `S3@40:PLUS` opens the pause.
   the PE MMIO register; VI IsInitialized / dimming flags are 32-bit in OPUC (upstream wrote 8-bit); SC game-region
   table has 5 entries (upstream assumed 4); NAND title id high is 0x00010000 (upstream 0x00010004).
 - Boot needs: IOS53 in low memory 0x80003140/0x80003188 (`system_bridge.cpp`) and maker `AF`. A NAND SYSCONF is optional
-  (checked 2026-11-23): without it `NANDOpen /shared2/sys/SYSCONF` fails and boot still reaches the save check, because
-  `SCCheckStatus` is HLE'd to return success (`runtime/src/hle/sc.cpp`). `run.ps1` and the setup (`launcher/`) seed one
+  (checked 2026-12-13): without it `NANDOpen /shared2/sys/SYSCONF` fails and the game boots in English. With one, the
+  `SCCheckStatus` wrapper (`runtime/src/hle/sc.cpp`) drains the NAND callbacks and runs the game's own SCCheckStatus,
+  which parses the file (`ParseConfBuf` 802bd0b0), so the system language applies (issue #1). `run.ps1` and the setup (`launcher/`) seed one
   from the local Dolphin NAND or `OPUC_SYSCONF` / `--sysconf` when available.
 - Function starts: Ghidra's list + 3,273 data-pointer seeds (vtables, callback tables; fixpoint over owners) +
   305 code-constant seeds (`lis`/`addi` pairs). `bctr`, `blr`, tail-call `b` and prologues mark entries.
