@@ -85,6 +85,17 @@ combat, enemies, field objects, menus past the + banner, parity with Dolphin.
 
 ## Known facts and decisions
 
+- Cheats > General > Instant Level Up (2026-12-13, `dev_pages.cpp`): every combat skill level needs 1 XP, so each
+  hit that awards skill XP levels the skill once (the max cap and `SkillLevelLimit` still apply). Wraps
+  `CharaBattleParam::GetCachedExpNeed` 80073738 (only caller `CharaObj::TryLevelSkillFromSlot` 8006d820) and
+  `GetExpNeedBySkillId` 80073768 (the skill menus) and returns 1 for any need above 1. Needed `build.ps1 -Stage translate`.
+  `OPUC_TRACE_SKILLXP=1` logs each `GetCachedExpNeed` call; `OPUC_TEST_INFINITE=levelup` switches it on at start. General
+  has 6 rows now. Checked (`build/logs/levelup_run.log`, input script `levelup_script.txt`, `levelup_general_on.png`):
+  title A presses (Continue, slot-0 Sunny save), PLUS (camp hub), UP x3 (Go Ashore), A; on Fst PLUS, UP UP (Cheats), A,
+  A (General), DOWN x4, A (ON), B x4 (`OPUC_TEST_WARP=69,4.8,30.3,90` beside the marines), Z+A: slot 0 levels 1-4
+  needed 10/30/50/80, slot 1 15/24/40/64, each answered 1 and levelled on the next award; "Derived Move! Gum Gum
+  Kusarigama" followed (`levelup_derived_move.png`). The save files were unchanged (MD5).
+
 - Cheats > General > No Knockdown (2026-12-03, `dev_pages.cpp`, ported to the UC2 recomp too): an attack that would
   knock the leader down staggers them instead, so the get-up no longer re-rolls the Break Rush list. `PlayObjParam::ApplyHitWork`
   8012e0e0 is wrapped (leader only, non-lethal hit with a knockdown kind 3-10, 13, 15, 20, 21: knockback v = (0, 0, -4),
