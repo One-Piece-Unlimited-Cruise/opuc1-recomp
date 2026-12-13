@@ -82,6 +82,38 @@ state 3 (launch ≈ 55 s), and `S3@40:PLUS` opens the pause.
 
 ## Known facts and decisions
 
+- In-game text of our additions in the game's language (2026-12-13, `hle/opuc/opuc_lang.h`): the pause Cheats / Debug
+  buttons, both lists, Debug > AI's pause rows, the Items count window and the PC fishing messages follow the language
+  the game runs in (en / fr / de / it / es). `OpucLang::Game()` reads Project+0xC through Project* at 0x8068A2C0
+  (r13 - 0x5BE0, from `Project::GetLanguageIndex` 80102558; logged as "game language N" with the Cheats button).
+  Terms come from the game's tables (SrcCodeText, WinComText, item_src). The AI view's ImGui panels and in-world
+  labels stay English. The long "no fish within this line" message is now two lines (it ran off screen in fr / de).
+  `OPUC_TEST_FISHING_MESSAGES=<0-7 | all>` pushes the fishing messages once at the first pause close. Checked by script
+  (`build/logs/lang/`): de and fr menus, de / fr / it / en messages; save files unchanged. To run in another language,
+  set IPL.LNG in `build/native/UserData/nand/shared2/sys/SYSCONF` (byte after the "IPL.LNG" name; 1 en, 2 de, 3 fr,
+  4 es, 5 it). Not reached by script: a fishing session after `OPUC_TEST_ROD=1` on the slot-0 save (the rod scenes
+  play, Luffy stands at Fst 11995 with "A pescar" shown, but A / E never start fishing). The remaining language work
+  (PC button art, fishing guides, gauge offset) is listed in `docs/language-inventory.md`.
+  Tutorial rewording (2026-12-13, `hle/opuc/tutorial_text.h`): WinComText rows 2 / 4 get one dodge key and the
+  language's tap word in all five packs (host test on the real rows; Dash window checked in de / fr). ctest
+  `opuc_tutorial_text_tests` passes when run directly; `ctest --test-dir build/native` currently aborts on stale
+  includes in `aurora-build/tests/CTestTestfile.cmake` that still point at the old `one_piece_unlimited_cruise/opuc1`
+  tree (reconfigure aurora's build dir to fix).
+  PC button art and PlayGuides per language (2026-12-13): `tools/pcart_gen` generates `pc_art.inc` from all five
+  `Menu/{lang}` packs (140 entries with a language mask, `FindArt` picks the game's); `pcart.js` learned the other
+  packs' layouts (bubble A search 64 columns, title A in the last 44, the dimmed mission bar's darker circle), and the
+  help strips are rebuilt on a generated backdrop: a black rounded body plus a fainter offset shadow, the caption's
+  letters as a keyed copy, the key; `pc_art.inc` carries it as an under layer and keyed operations, and a per-language
+  source hash guards the replay). The PlayGuide captions are rendered
+  per language in Cambria Bold by `tools/fishing_glyphs` (`kCaptions`), `BuildGuide` widens the picture as needed,
+  and the letter-cutting `CaptionFont` is gone. Review: the pcart generator page's sheet and
+  `node programs/Recomp/tools/guide_preview/preview.mjs` (`build/logs/guide_preview.png`). In game (de / fr / en): title
+  PRESS, pickaxe guide, camp and pause help strips (`build/logs/lang/`). Regenerating either .inc needs Cambria
+  installed (Windows) for the captions. Input-script pitfall: build `OPUC_INPUT_SCRIPT` lists with `$items -join ','`;
+  `',' + (list) -join ','` in PowerShell joins with spaces and drops events. During the slot-0 Sunny pickaxe talk the
+  ProjProcess state leaves 3 for a while, so S3-gated E taps stall there; the recipe in `build/logs/lang/` taps E at S3@15-61
+  then KEY_1 at S3@66 and E at S3@69-81 (the first-hold explanation), and the guide shows from about S3@80.
+
 - Cheats > General > Instant Level Up (2026-12-13, `dev_pages.cpp`): every combat skill level needs 1 XP, so each
   hit that awards skill XP levels the skill once (the max cap and `SkillLevelLimit` still apply). Wraps
   `CharaBattleParam::GetCachedExpNeed` 80073738 (only caller `CharaObj::TryLevelSkillFromSlot` 8006d820) and
