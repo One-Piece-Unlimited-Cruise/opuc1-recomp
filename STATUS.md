@@ -92,8 +92,8 @@ state 3 (launch ≈ 55 s), and `S3@40:PLUS` opens the pause.
   (`build/logs/lang/`): de and fr menus, de / fr / it / en messages; save files unchanged. To run in another language,
   set IPL.LNG in `build/native/UserData/nand/shared2/sys/SYSCONF` (byte after the "IPL.LNG" name; 1 en, 2 de, 3 fr,
   4 es, 5 it). Not reached by script: a fishing session after `OPUC_TEST_ROD=1` on the slot-0 save (the rod scenes
-  play, Luffy stands at Fst 11995 with "A pescar" shown, but A / E never start fishing). The remaining language work
-  (PC button art, fishing guides, gauge offset) is listed in `docs/language-inventory.md`.
+  play, Luffy stands at Fst 11995 with "A pescar" shown, but A / E never start fishing). The language inventory
+  (`docs/language-inventory.md`) is closed (2026-12-13): items 1-8 done, item 9 (the fr / it / es gauge offset) obsolete.
   Tutorial rewording (2026-12-13, `hle/opuc/tutorial_text.h`): WinComText rows 2 / 4 get one dodge key and the
   language's tap word in all five packs (host test on the real rows; Dash window checked in de / fr). ctest
   `opuc_tutorial_text_tests` passes when run directly; `ctest --test-dir build/native` currently aborts on stale

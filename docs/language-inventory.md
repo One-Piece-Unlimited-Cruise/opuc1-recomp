@@ -22,7 +22,7 @@ differences inside and outside each glyph rectangle of `pc_art.inc`.
 | 6 | Tutorial text rewording | matches English words, inserts "(Tap)" | row 2 never matches; row 4 gets English "(Tap)" (Fr: no match) | per-language patterns | **done** 2026-12-13 |
 | 7 | PC button art (`pc_art.inc`) | made from the En pictures only | 15–20 pictures per language keep the Wii art; up to 15 get English geometry over foreign art | regenerate per language | **done** 2026-12-13 |
 | 8 | PC fishing / tool guides (`fishing_guide_image.h`) | captions cut from English baked letters | garbled or missing captions, English words | captions rendered from a font per language | **done** 2026-12-13 |
-| 9 | Fishing assist gauges | root offset fitted to En | Fr / It / Es: bar 2 px right / 1 px lower than the markers | read the offset from the layout | open |
+| 9 | Fishing assist gauges | root offset fitted to En | Fr / It / Es: bar 2 px right / 1 px lower than the markers | read the offset from the layout | **obsolete** 2026-12-13 (closed as is) |
 
 Checked and language-free (no work): the Cheats / Debug button positions, the label hook, the Items page, the
 fishing HUD pictures, the small button icons, the exe icon, and every feature without text (section 10).
@@ -260,6 +260,8 @@ Options: per-language `Specs()` and `GuideRows()` (the foreign captions' rows, l
 game's pictures outside En until that exists (the same switch as `[game] fishing_pc_guide` off).
 
 ## 9. Fishing assist gauges (`fishing_pc.cpp:313-314`)
+
+**Obsolete 2026-12-13:** closed as is when the inventory was declared done; the 2-px offset stays.
 
 `kX = 192` puts the gauge roots at the Play tab's X 220 − 28, where 28 is En's `FRML` x in GaugeSP 0xA00458. In the
 Fr / It / Es `PlayStatus.aar` FRML is at (30, 1) (De as En), so the bar sits 2 px right and 1 px lower than the
