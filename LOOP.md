@@ -6,7 +6,9 @@ moves one milestone in [STATUS.md](STATUS.md) or removes one blocker. It never e
 
 ## Starting the loop
 
-In a Claude Code session in this repo (Ghidra running with project `opuc1`):
+In a Claude Code session in this repo. Ghidra does not have to be running: when `list_instances` has no `opuc1`,
+the session (or the worker that needs Ghidra) starts it on the project as `.claude/ghidra-mcp/project.md`
+"Starting Ghidra" says.
 
 ```text
 /loop Run one iteration of programs/Recomp/LOOP.md for One Piece: Unlimited Recompilation Episode 1.
