@@ -1,0 +1,46 @@
+schema_version: 1
+workspace_root: ../..
+
+project:
+  id: opuc1-roujaf-rev1
+  display_name: One Piece Unlimited Cruise 1 NTSC-J revision 1
+  game_id: ROUJAF
+  # The disc header's revision byte (disc header 0x07 = 1). A ROUJAF revision 0 disc would be another release with
+  # its own main.dol and project.
+  disc_revision: 1
+
+memory:
+  base: 0x80000000
+  size: 0x01800000          # MEM1 (24 MiB); DOL + bss end at 0x805D2728 (bss 0x8052B880 + 0xA6EA8)
+  sda_base: 0x805D2540      # r13, __init_registers 8000422c/80004230 = data section 6 0x805CA540 + 0x8000
+  sda2_base: 0x805D5CC0     # r2,  __init_registers 80004224/80004228 = data section 7 0x805CDCC0 + 0x8000
+
+inputs:
+  dol:
+    # sys/main.dol of the DATA partition of the NTSC-J revision 1 disc, extracted into data/extract_jp_rev1/DATA
+    # (5,432,128 bytes)
+    path: data/extract_jp_rev1/DATA/sys/main.dol
+    sha256: 2e58b88c7e067cfa6ffe6d5c706f000c5ba63294543872e90fa98cf8047c46e4
+
+translation:
+  entry_points:
+    - 0x8000403C            # __start (DOL entry, header 0xE0)
+  function_map:
+    path: projects/opuc1-jp-rev1/MAP.txt
+  allow_unsupported_instructions: false
+
+runtime:
+  native_registration_root: runtime/src
+  native_abi_directories: []
+  # The runtime names guest addresses by their PAL ROUPAF address (projects/opuc1); this release's counterparts.
+  address_map: projects/opuc1-jp-rev1/address_map.tsv
+  # Runtime features this release does not have (runtime/include/guest_abi/guest_region.h ReleaseHasFeature). None:
+  # pc_game_features runs with Shift-JIS texts (runtime/src/hle/opuc/game_text.h) and this release's menu code
+  # (address_overrides.tsv).
+  disabled_features: []
+
+output:
+  root: generated
+  functions: functions
+  runtime_config: RuntimeConfig.h
+  data_initializer: data_sections_init.cpp

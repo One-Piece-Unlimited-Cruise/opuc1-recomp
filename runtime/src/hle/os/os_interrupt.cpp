@@ -493,7 +493,7 @@ extern "C" int32_t IPCCltInit_80193478(CpuContext* ctx)
     // Ported from the One Piece Unlimited Adventure recompilation (shared vault: synthesis/shared-hle-runtime):
     // run once and really create the IOS heap. ROUPAF IPCCltInit (802B71A8) returns 0 when its done word
     // r13-0x50EC (0x8068ADB4) is set and sets it before calling IPCInit (Ghidra 2026-12-17).
-    constexpr uint32_t kIpcCltInitDoneGlobal = 0x8068ADB4u;
+    const uint32_t kIpcCltInitDoneGlobal = MKW_GADDR(8068ADB4);
     if (Memory::Read32(kIpcCltInitDoneGlobal) != 0) {
         return 0;
     }
@@ -508,15 +508,15 @@ extern "C" int32_t IPCCltInit_80193478(CpuContext* ctx)
     // ROUPAF: iosCreateHeap(lo, 0x1000) (0x802B86E8) stores the heap id at r13-0x71C4 (0x80688CDC). The HLE used to skip
     // the call, which left the IOS heap id unset.
     constexpr uint32_t kIosHeapSize = 0x1000u;
-    constexpr uint32_t kIpcHeapIdGlobal = 0x80688CDCu;
+    const uint32_t kIpcHeapIdGlobal = MKW_GADDR(80688CDC);
     uint32_t bufferLo = Memory::Read32(kIpcBufferLoGlobal);
     uint32_t newBufLo = bufferLo + kIosHeapSize; // Advance by 4KB for iosHeap
     {
         const uint32_t savedR3 = ctx->gpr[3], savedR4 = ctx->gpr[4], savedLr = ctx->lr;
         ctx->gpr[3] = bufferLo;
         ctx->gpr[4] = kIosHeapSize;
-        ctx->lr = 0x802B71A8u;                     // ROUPAF IPCCltInit
-        InvokeIndirectCpu(0x802B86E8u, ctx);      // ROUPAF iosCreateHeap (game address: not rebound)
+        ctx->lr = MKW_GADDR(802B71A8);                     // ROUPAF IPCCltInit
+        InvokeIndirectCpu(MKW_GADDR(802B86E8), ctx);      // ROUPAF iosCreateHeap (game address: not rebound)
         Memory::Write32(kIpcHeapIdGlobal, ctx->gpr[3]);
         ctx->gpr[3] = savedR3; ctx->gpr[4] = savedR4; ctx->lr = savedLr;
     }

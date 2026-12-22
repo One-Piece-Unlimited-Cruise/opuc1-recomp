@@ -1,0 +1,18 @@
+# OPUC1-native registrations at non-function-start addresses for ROUJAF: projects/opuc1/native_entries.tsv ported through address_map.tsv by tools/release-port.mjs.
+80003fa0	slot	PAL 80003FA0 (Dev list vtable DoDecision (runtime/src/hle/opuc/dev_menu.cpp kDevPageDecision))
+80003fb0	slot	PAL 80003FB0 (Dev list vtable OnReactivate (dev_menu.cpp kDevPageOnReactivate))
+80003fc0	slot	PAL 80003FC0 (Dev list vtable +0x50 RefreshRows (dev_menu.cpp kDevPageRefreshRows))
+80003fd0	slot	PAL 80003FD0 (Dev list vtable ShowDetail (dev_menu.cpp kDevPageShowDetail))
+80003fe0	slot	PAL 80003FE0 (Dev number window onChosen(count, list) (dev_menu.cpp kCountChosenCallback))
+80003ff0	slot	PAL 80003FF0 (Dev list row scroll, widget +0x108 (dev_menu.cpp kRowScrollCallback))
+8019a814	thunk	PAL 801B6A70 (4bed884c b 8008f2bc EnemyObj::CondNearHomeAi84; prev 801b6a6c b 8008ec84)
+8019a824	thunk	PAL 801B6A74 (4bed7fb0 b 8008ea24 EnemyObj::CondBodyOverlap; prev 801b6a70 b)
+8019a838	thunk	PAL 801B6A88 (4bed866c b 8008f0f4 EnemyObj::CondRollAi74; prev 801b6a84 b 8008eaa0)
+8019a83c	thunk	PAL 801B6A8C (4bed870c b 8008f198 EnemyObj::CondRollWhilePlayerAttacks; prev 801b6a88 b)
+8019a840	thunk	PAL 801B6A90 (4bed80b0 b 8008eb40 EnemyObj::CondOutOfChaseRange; prev 801b6a8c b)
+8019aa10	thunk	PAL 801B6C84 (4bed80ec b 8008ed70 EnemyObj::CondResumeChase; prev 801b6c80 b 8008ecfc)
+8019aa14	thunk	PAL 801B6C88 (4bed811c b 8008eda4 EnemyObj::CondAtHome; prev 801b6c84 b)
+8019aa18	thunk	PAL 801B6C8C (4bed80bc b 8008ed48 EnemyObj::CondPlayerInGroupChaseRange; prev 801b6c88 b)
+# no ROUJAF counterpart: 801B6CFC	thunk	4bed8334 b 8008f030 EnemyObj::CondLandDoneNoticeRoll; prev 801b6cf8 b 8008ee2c
+# no ROUJAF counterpart: 801B6D00	thunk	4bed8270 b 8008ef70 EnemyObj::CondLandDoneNear; prev 801b6cfc b
+8019aa88	thunk	PAL 801B6D04 (4bed81cc b 8008eed0 EnemyObj::CondLandDone; prev 801b6d00 b)

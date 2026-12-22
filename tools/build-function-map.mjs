@@ -1,19 +1,29 @@
-// Builds the translator's function map (one "hexaddr name" line per function start) for OPUC main.dol.
+// Builds the translator's function map (one "hexaddr name" line per function start) for an OPUC main.dol.
+//
+// Per-game settings live in map_config.json next to the output map (projects/<id>/map_config.json):
+//   { "title": "<MAP.txt header>", "sdkRange": ["8xxxxxxx", "8yyyyyyy"], "fixed": { "8000403c": "__start", ... } }
+// sdkRange is the half-open text range holding the RVL SDK / MSL / Runtime code (dsy names are only taken there);
+// fixed are boot symbols confirmed in that game's Ghidra project. The tool refuses to run without the file, so one
+// game's addresses never leak into another game's map.
 //
 // Sources, in priority order:
 //   1. CodeWarrior register save/restore families (_save_gpr_N, _rest_gpr_N, _save_fpr_N, _rest_fpr_N), found by
 //      instruction pattern in main.dol. The translator looks these up by name (FunctionMap.NumberedFamily).
-//   2. Fixed boot symbols (__start, __init_registers, __init_data, memcpy, ...).
+//   2. Fixed boot symbols (__start, __init_registers, __init_data, memcpy, ...) from map_config.json.
 //   3. RVL SDK names from Dolphin's totaldb.dsy signature matches (dsy-match.mjs), only inside the SDK span and
 //      only when the match is unique. These are the names the runtime binds HLE natives to.
-//   4. Ghidra names from the opuc1 project (ghidra_functions.txt), sanitized to C identifiers.
+//   4. Ghidra names from the game's Ghidra project (ghidra_functions.txt), sanitized to C identifiers.
 // Unnamed starts are written as "addr 0xaddr" (the translator's placeholder form).
 //
 // usage: node build-function-map.mjs <main.dol> <ghidra_functions.txt> <dsy_matches.txt> <out MAP.txt> [report.json]
 import fs from 'node:fs';
 
 const [dolPath, ghidraPath, dsyPath, outPath, reportPath] = process.argv.slice(2);
-const SDK_LO = 0x8026a000, SDK_HI = 0x80300000;
+const cfgPath = outPath.replace(/[^/\\]+$/, 'map_config.json');
+if (!fs.existsSync(cfgPath)) { console.error(`missing ${cfgPath} (title, sdkRange, fixed)`); process.exit(2); }
+const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+const SDK_LO = parseInt(cfg.sdkRange?.[0], 16), SDK_HI = parseInt(cfg.sdkRange?.[1], 16);
+if (!(SDK_LO < SDK_HI)) { console.error(`bad sdkRange in ${cfgPath}`); process.exit(2); }
 
 const dol = fs.readFileSync(dolPath);
 const text = [];
@@ -52,11 +62,10 @@ for (const s of text) {
   }
 }
 
-// 2. fixed boot symbols (checked against Ghidra: Boot::Start @ 8000403c is the DOL entry)
-const fixed = { 0x8000403c: '__start', 0x800041a8: '__init_registers', 0x80004238: '__init_data', 0x80004338: 'memcpy', 0x80004388: '__fill_mem' };
-for (const [a, n] of Object.entries(fixed)) put(Number(a), n, 'fixed', true);
+// 2. fixed boot symbols (map_config.json; each one checked in the game's Ghidra project)
+for (const [a, n] of Object.entries(cfg.fixed ?? {})) put(parseInt(a, 16), n, 'fixed', true);
 
-// 2b. manual SDK names (projects/opuc1/sdk_names.tsv next to the output map): ADDR<TAB>Name<TAB>evidence
+// 2b. manual SDK names (sdk_names.tsv next to the output map): ADDR<TAB>Name<TAB>evidence
 const manualPath = outPath.replace(/[^/\\]+$/, 'sdk_names.tsv');
 if (fs.existsSync(manualPath)) {
   for (const line of fs.readFileSync(manualPath, 'utf8').split('\n')) {
@@ -165,7 +174,8 @@ for (const a of new Set(dataSeeds)) put(a, '0x' + a.toString(16).padStart(8, '0'
 for (const a of new Set(dataSeeds)) names.delete(a);   // unnamed: written as the address placeholder
 
 // 6. Code addresses materialized in code with lis rX,hi + addi/ori rY,rX,lo (callbacks handed to registration
-//    functions, e.g. ALNode::RegisterDefaults passing the "Position" accessor 803adc04). Same entry test as above.
+//    functions, e.g. ALNode::RegisterDefaults passing the "Position" accessor 803adc04). Same entry test as above,
+//    plus a strong-entry check (prologue, blr/bctr before it, or a tail-call `b` before it that leaves its owner).
 const codeSeeds = [];
 for (const s of text) {
   for (let a = s.addr; a < s.addr + s.size; a += 4) {
@@ -183,7 +193,18 @@ for (const s of text) {
       else if (op === 24 && rT === rD) v = (hi | (u & 0xFFFF)) >>> 0;            // ori rA,rD,uimm (rS=rD)
       if (v !== null) { if (!(v & 3) && inText(v) && !starts.has(v) && looksLikeEntry(v)) {
           const prev = rd(v - 4), cur = rd(v);
-          const strong = (cur & 0xFFFF0000) === 0x94210000 || cur === 0x7C0802A6 || prev === 0x4E800020 || prev === 0x4E800420;
+          // Also strong: the previous word is an unconditional `b` that leaves the owning function, i.e. the
+          // previous function ends in a tail call (same test as the data-pointer pass). Prologue-less thunks laid
+          // out back to back need it: the script-command handlers 800a4bd0 / 800a4c3c / 800a4ca0 / 800a4cac
+          // registered by address at 800931fc..80093268 each end in `b`, and the game called 800a4c3c through
+          // ctr at 8048f920 on a new save, which crashed (missing_target) while only 800a4bd0 was a start.
+          // An `rfi` before the target (SDK exception-vector templates, whose lis/addi pairs are copy bounds) or
+          // a `b` that stays inside the owner is still not enough.
+          const ow = owner(v), ownerEnd = ow + 1 < known.length ? known[ow + 1] : 0xFFFFFFFF;
+          const bTarget = (prev & 0xFC000003) === 0x48000000 ? (v - 4 + (((prev & 0x03FFFFFC) ^ 0x02000000) - 0x02000000)) >>> 0 : null;
+          const tailCallBefore = bTarget !== null && ow >= 0 && (bTarget < known[ow] || bTarget >= ownerEnd);
+          const strong = (cur & 0xFFFF0000) === 0x94210000 || cur === 0x7C0802A6 || prev === 0x4E800020 || prev === 0x4E800420 ||
+            tailCallBefore;
           if (strong) codeSeeds.push(v);
         }
         break; }
@@ -196,10 +217,10 @@ for (const a of new Set(codeSeeds)) put(a, '0x' + a.toString(16).padStart(8, '0'
 for (const a of new Set(codeSeeds)) names.delete(a);
 
 const sorted = [...starts].sort((x, y) => x - y);
-const out = ['# OPUC1 PAL (ROUPAF) main.dol function map. Generated by tools/build-function-map.mjs; do not edit.'];
+const out = [`# ${cfg.title} main.dol function map. Generated by tools/build-function-map.mjs; do not edit.`];
 for (const a of sorted) { const h = a.toString(16).padStart(8, '0'); const n = names.get(a); out.push(`${h} ${n ? n.name : '0x' + h}`); }
 fs.writeFileSync(outPath, out.join('\n') + '\n');
 const bySrc = {}; for (const v of names.values()) bySrc[v.src] = (bySrc[v.src] || 0) + 1;
-const report = { starts: sorted.length, named: names.size, bySrc, sdkNamed, sdkAmbiguousNames, dataPointerSeeds: new Set(dataSeeds).size, codeConstantSeeds: new Set(codeSeeds).size, families: famFound };
+const report = { sdkRange: cfg.sdkRange, starts: sorted.length, named: names.size, bySrc, sdkNamed, sdkAmbiguousNames, dataPointerSeeds: new Set(dataSeeds).size, codeConstantSeeds: new Set(codeSeeds).size, families: famFound };
 if (reportPath) fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report));

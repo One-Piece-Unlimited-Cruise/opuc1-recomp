@@ -1,4 +1,4 @@
-// Measures where One Piece: Unlimited Recompilation Episode 1 stands and rewrites the metrics block in STATUS.md.
+// Measures where One Piece: Unlimited Recompilation Episode 1 stands (--project, default opuc1) and rewrites the metrics block in STATUS.md.
 //   node tools/status.mjs [--json] [--no-write]
 // Every number comes from a file the pipeline wrote, so two sessions reading this agree on the state.
 import fs from 'node:fs';
@@ -9,11 +9,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const p = (...x) => path.join(root, ...x);
 const read = f => (fs.existsSync(p(f)) ? fs.readFileSync(p(f), 'utf8') : null);
 const m = {};
+const project = (i => i >= 0 ? process.argv[i + 1] : undefined)(process.argv.indexOf('--project')) ?? process.env.OPUC_PROJECT ?? 'opuc1';
 
-const map = read('projects/opuc1/map_report.json');
+const map = read(`projects/${project}/map_report.json`);
 if (map) { const j = JSON.parse(map); m.mapStarts = j.starts; m.mapNamed = j.named; m.mapSdkNamed = j.bySrc?.dsy ?? 0; }
 
-const rb = read('projects/opuc1/rebind_report.md');
+const rb = read(`projects/${project}/rebind_report.md`);
 if (rb) {
   const num = re => Number((rb.match(re) || [])[1] ?? NaN);
   m.rebindMappedDistinct = num(/mapped sites: \d+ \((\d+) distinct/);

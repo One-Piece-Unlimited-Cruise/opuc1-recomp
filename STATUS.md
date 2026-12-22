@@ -3,6 +3,44 @@
 The hand-off between sessions. Read this first; update it last. One iteration of the loop is described in
 [LOOP.md](LOOP.md). Measured numbers live in the metrics block below (rewritten by `node programs/Recomp/tools/status.mjs`).
 
+**Japanese release, disc revision 1 (2026-12-21).** `projects/opuc1-jp-rev1/` translates NTSC-J `ROUJAF` revision 1
+(main.dol 5,432,128 bytes, older RVL SDK; `project.disc_revision: 1`). The runtime keeps naming guest addresses by their
+ROUPAF address: `tools/release-port.mjs --release opuc1-jp-rev1` writes `address_map.tsv` (manual rows in
+`address_overrides.tsv`), the translator applies it to the registrations and emits it into `generated/RuntimeConfig.h`,
+and `MKW_GADDR` / the registration macros map at static init (`runtime/include/guest_abi/guest_region.h`, which also holds
+the per-release facts). ROUJAF classes differ in size from ROUPAF's; every offset the PC features use that differs is a
+named constant in `runtime/src/hle/opuc/layout.h` (the ALTextGC shift and the item_src row: `dev_menu.cpp`). Releases are keyed by game id + disc revision in the translator, the
+runtime, the setup manifest and the shell scripts. Revision 0 is not supported: no dump of it was at hand to pin.
+Extract the disc to `data/extract_jp_rev1/DATA`. Both releases share `generated/` and `build/native`, so build and run one
+at a time:
+
+```text
+powershell -File tools/build.ps1 -Stage translate -Project opuc1-jp-rev1   # then -Stage configure / compile
+OPUC_INPUT_SCRIPT="SB@2:A,SB@6:UP,SB@7.5:A,SB@14:A,SB@18:A,SB@22:A,S1@2:A,S1@5:A,S1@8:A,S1@11:A,S1@14:A,S1@17:A,S1@20:A" powershell -File tools/run.ps1 -Seconds 85 -Project opuc1-jp-rev1
+```
+
+Checked by script: strap screen, save creation, logos, title, new game, opening, Fst with control at 60 FPS; the pause
+チート / デバッグ pages; Cheats > Items (7 columns, 215 items, scroll, wrap, a grant reaching the game); the AI view beside the marines; PC fishing at Fst
+point 11995 (slot assignment, guides, power bar, cast, bite, auto-hook, the fight; the catch scene was not reached). `node tools/check-bindings.mjs --project
+opuc1-jp-rev1`: 412 ok, 7 skipped, 0 bad.
+Test helper: `OPUC_TEST_WARP_CLOSE=N` makes `OPUC_TEST_WARP` act at the Nth pause close and every later one.
+`OPUC_TRACE_PLAYER_POS=1` logs the player's position. Warp 0.6 m back from 11995 (`-63.0,2.0,-33.3,160`): on the point
+itself ROUJAF's landing step carries Luffy over the rim into the sea.
+
+**Loader threads and the frame wait (2026-12-21, `hle/vi.cpp`).** ROUJAF hung on a black screen after the SDK banners: its
+`ALEngine::RunFrame` (803B12CC) spins on the draw-done flag where ROUPAF's (803EEF70) calls `OSSleepTicks(1)`, and it only
+sleeps in `VIWaitForRetrace` when the retrace is not due yet. The runtime's present call has already waited for the
+retrace, so the main thread never slept and the file loader threads, at its priority 16, never ran. When the presenting
+thread goes a whole paced frame without sleeping, its next `VIGetRetraceCount` now sleeps one tick.
+
+**Setup reads discs itself (2026-12-21).** nodtool is no longer bundled: `launcher/Opuc1Recomp.Setup.Common/Disc/` is the
+C# port (from Episode 2) of the parts of nod v2.0.0-alpha.10 the setup ran: ISO/GCM (split), CISO, GCZ, WBFS (split),
+WIA/RVZ (none, bzip2, LZMA, LZMA2, Zstandard), legacy Wii NKit (`.nkit.iso`, `.nkit.gcz`), partition decryption and FST
+names in Shift-JIS. Checked against `nodtool extract` of the same disc: ISO, CISO, GCZ, RVZ, WBFS and WIA with each of its
+four compressions give the same 18,879 files byte for byte; the PAL and ROUJAF rev 1 NKit images were checked against
+the discs' own H3 hashes. The Linux/macOS hosts got `disc-info` / `extract-disc` for `macos/extract-disc.command` (not run
+on Linux or macOS). `Opuc1Recomp.Setup.Common.Cli` (the nodtool fetcher) is gone.
+
 <!-- metrics:begin (tools/status.mjs) -->
 ```json
 {

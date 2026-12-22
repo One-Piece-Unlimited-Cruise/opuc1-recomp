@@ -130,7 +130,7 @@ else
     }
     llvm_archive="$downloads/$slim_llvm_asset"
     download_verified "$llvm_archive" \
-        "https://github.com/One-Piece-Unlimited-Cruise-Episode-1/opuc1-recomp/releases/download/$slim_llvm_release/$slim_llvm_asset" \
+        "https://github.com/One-Piece-Unlimited-Cruise/opuc1-recomp/releases/download/$slim_llvm_release/$slim_llvm_asset" \
         "$slim_llvm_sha256"
 fi
 echo "prepare-portable-tools.sh: unpacking $(basename "$llvm_archive")..."

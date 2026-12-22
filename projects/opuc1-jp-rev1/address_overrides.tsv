@@ -1,0 +1,81 @@
+# Manual canonical (PAL ROUPAF) -> ROUJAF revision 1 rows for addresses tools/release-port.mjs cannot pair with certainty.
+# PAL<TAB>RELEASE|none<TAB>evidence. They win over the matcher; rerun `node tools/release-port.mjs --release opuc1-jp-rev1`.
+80159738	801410E4	Episode 2 route (ROUPAF -> RIUPAF -> RIUJAF rev 1 -> ROUJAF rev 1 pairs) and the same function by instruction similarity
+800106B8	8000F450	Episode 2 route (ROUPAF -> RIUPAF -> RIUJAF rev 1 -> ROUJAF rev 1 pairs) and the same function by instruction similarity
+800A41D4	80095C9C	Episode 2 route (ROUPAF -> RIUPAF -> RIUJAF rev 1 -> ROUJAF rev 1 pairs) and the same function by instruction similarity
+800A4308	80095DC4	Episode 2 route (ROUPAF -> RIUPAF -> RIUJAF rev 1 -> ROUJAF rev 1 pairs) and the same function by instruction similarity
+8015A03C	801419A4	Episode 2 route (ROUPAF -> RIUPAF -> RIUJAF rev 1 -> ROUJAF rev 1 pairs) and the same function by instruction similarity
+801DAB10	801BBD10	Episode 2 route (ROUPAF -> RIUPAF -> RIUJAF rev 1 -> ROUJAF rev 1 pairs) and the same function by instruction similarity
+800117C4	80010440	UtilAiStage::SetStage: clamps the stage, stores it and the 0x48-byte block pointer, clears 0x54C bytes and seeds the 16 slots; the class has no leading field in ROUJAF, so every member is 4 lower
+80012010	none	the 0x11 orbit scorer: ROUJAF has no such behaviour. The scorer vtables stand in the same order 0x30 apart (ROUPAF 8051CC5C..8051CE3C); after approach (804CC174 = 80011524) ROUJAF goes straight on to recover wait (804CC1A4 = 80010938)
+80019624	80016780	scorer in the same place of the ordered behaviour vtables (ROUPAF 8051CC5C.., ROUJAF 804CBFC4..) and the same body
+80013E94	80012430	scorer in the same place of the ordered behaviour vtables (ROUPAF 8051CC5C.., ROUJAF 804CBFC4..) and the same body
+800154F0	80013878	scorer in the same place of the ordered behaviour vtables (ROUPAF 8051CC5C.., ROUJAF 804CBFC4..) and the same body
+80015E64	80013F48	scorer in the same place of the ordered behaviour vtables (ROUPAF 8051CC5C.., ROUJAF 804CBFC4..) and the same body
+800181F8	800155E4	scorer in the same place of the ordered behaviour vtables (ROUPAF 8051CC5C.., ROUJAF 804CBFC4..) and the same body
+80016384	800142C0	attack behaviour vtable (ROUPAF 8051CC68, ROUJAF 804CC000), same slot
+80017E48	800153CC	attack behaviour vtable (ROUPAF 8051CC68, ROUJAF 804CC000), same slot
+8002E984	8002931C	CharaBreakRush::RollSequence: only caller CharaBreakRush::Update (8002F30C = 80029C18), 210 of 210 instructions align
+80037A60	800321D8	CharaFishing::Update: 4168 of 4247 instructions align, all CharaFishing offsets equal
+800404F8	8003A538	CharaManager::OnPauseMenuClosed: 28 of 28 instructions align (camp menu slot +0x318 = +0x424)
+80042314	8003BEEC	CharaManager::UpdateCampPointCheck: only unpaired function of the gap 8003BEB4..8003C038, same body
+8015BBE0	80143500	AquaDesignerTutorialWindow::LayoutText: copies the WinComText row with strcpy 8026B988 into a 0x100-byte stack buffer; 5 arguments
+802A6068	8026B988	the copy LayoutText makes of its text row: ROUPAF wide copy, ROUJAF MSL strcpy
+8017F1F0	none	AquaDesignerMenuContent::GetFontOrDefault: inlined away; ROUJAF callers pass the default font *(805CC95C) (ROUPAF 8068A58C) directly, e.g. CreateMenuData 801410E4
+801942A0	none	the out-of-line posture SetPosXY of one ROUPAF file: ROUJAF has it inline
+801A930C	8018D214	SoundSe update: 189 of 189 instructions, only match in the gap 8018D154..8018D508
+801B3998	801979AC	EnemyGroup::UpdateRangeFlags: 83 of 85 instructions align, group +0x18 row and +0x20 flags equal
+802BE488	none	SCGetEuRgb60Mode: the NTSC-J SDK (SC Aug 8 2007) does not have it
+803C821C	8038A7EC	TableText property SetValue: same slot of the property vtable (ROUPAF 805D3C4C, ROUJAF 8051778C); sets the text inline
+801B6A70	8019A814	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801BA8E0	8019D268	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6A74	8019A824	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6A78	8019A828	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6A84	8019A834	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6A88	8019A838	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6A8C	8019A83C	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6A90	8019A840	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6A94	8019A818	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6AA0	8019A844	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6AA4	8019A848	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6AB0	8019A854	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6ABC	8019A860	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6AC8	8019A86C	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801BA9B8	8019D330	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801BA9F4	8019D36C	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801BAAB8	8019D430	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6AD8	8019A878	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6AE4	8019A884	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6B58	8019A8E8	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6BA0	8019A92C	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6BB0	8019A93C	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6BB4	8019A940	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6BC0	8019A94C	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6BCC	8019A958	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6C20	8019A9AC	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6C74	8019AA00	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6C80	8019AA0C	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6C84	8019AA10	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6C88	8019AA14	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6C8C	8019AA18	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6C90	8019AA1C	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6CA4	8019AA30	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6CB8	8019AA44	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6CE0	8019AA6C	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6CEC	8019AA78	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6CF8	8019AA84	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6D04	8019AA88	mob transition condition: same place in EnemyAction::InitTransitionTable (ROUPAF 801B548C, ROUJAF 801992E8: AddTransition(state, cond, target, pick))
+801B6A6C	none	mob transition condition ROUJAF does not have: no such entry in InitTransitionTable 801992E8
+801B6AD4	none	mob transition condition ROUJAF does not have: no such entry in InitTransitionTable 801992E8
+801B6B4C	none	mob transition condition ROUJAF does not have: no such entry in InitTransitionTable 801992E8
+801B6CFC	none	mob transition condition ROUJAF does not have: no such entry in InitTransitionTable 801992E8
+801B6D00	none	mob transition condition ROUJAF does not have: no such entry in InitTransitionTable 801992E8
+805ECC20	80530418	EnemyAction transition lists, kind 0: RunTransitions 8019AB14 / destructor 8019AA8C; 0x118 bytes per kind (0x23 states; ROUPAF 0x130, 0x26)
+805ECD50	80530530	EnemyAction transition lists, kind 1: base of AddTransition 8019A784
+805E91E8	8052CA68	field of ItemDataManage 805E91E0 = 8052CA60 (24 of 24 votes)
+805E9208	8052CA88	field of ItemDataManage 805E91E0 = 8052CA60 (24 of 24 votes)
+805E920C	8052CA8C	field of ItemDataManage 805E91E0 = 8052CA60 (24 of 24 votes)
+805017BE	804B52E3	string "WinDispInfo": the 7th pooled copy in both DOLs (14 in ROUPAF, 13 in ROUJAF); FindMenuByName compares by content
+8050EEEE	804C06FA	string "AquaDesignerPauseMenu.cpp" (the allocation file name): the only copy in the ROUJAF DOL
+8050F2DF	none	string "all_item_drop": absent from the ROUJAF DOL; TryBeginDrop 801576A4 has no such debug flag
+802A0754	none	the MSL strcpy itself: ROUJAF 8026B988 is taken by 802A6068 (one release address per ROUPAF address); no native names it

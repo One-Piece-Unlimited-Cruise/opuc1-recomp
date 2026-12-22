@@ -87,7 +87,7 @@ uint32_t CurrentMkwTitleIdLo();
 std::string CurrentNandDataDir();
 // OPUC: the guest SDK working directory (NAND_currentDir 0x805B7760), falling back to the data dir.
 std::string CurrentNandWorkingDir();
-inline constexpr uint32_t kOpucNandCurrentDirAddress = 0x805B7760u;
+inline const uint32_t kOpucNandCurrentDirAddress = MKW_GADDR(805B7760);
 const std::filesystem::path& GetNandBasePath();
 std::filesystem::path TranslateNandPath(const char* wiiPath);
 

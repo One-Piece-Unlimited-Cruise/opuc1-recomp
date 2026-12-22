@@ -1,7 +1,7 @@
 # launcher: setup and launcher
 
 The setup program for **One Piece: Unlimited Recompilation Episode 1**. A player runs one file; it checks their own
-One Piece Unlimited Cruise Episode 1 disc image (PAL `ROUPAF`), extracts it, translates and compiles the game on
+One Piece Unlimited Cruise Episode 1 disc image (PAL `ROUPAF` or Japanese `ROUJAF` disc revision 1), extracts it, translates and compiles the game on
 their machine with a bundled toolchain, installs it, and from then on launches it.
 
 The setup carries no game code and no game data. The release payload is the toolchain and the source tree only;
@@ -14,7 +14,7 @@ installs one product, and it has a guided mode of its own.
 ## What a player does
 
 **Windows.** Download `opuc1-recomp-setup.exe` and double-click it. It asks for the disc image (file dialog; ISO, WBFS,
-RVZ, WIA, GCZ, CISO, GCM), copies the Wii `SYSCONF` from the Dolphin user folder if there is one (otherwise it lets you pick one or choose the
+RVZ, WIA, GCZ, CISO, GCM, also NKit `.nkit.iso` / `.nkit.gcz`), copies the Wii `SYSCONF` from the Dolphin user folder if there is one (otherwise it lets you pick one or choose the
 game's language), confirms the install
 folder (`%LOCALAPPDATA%\Programs\One Piece Unlimited Recompilation Episode 1`), installs, and offers to start the game.
 It adds a desktop and Start menu shortcut and an Apps & features entry. Running the shortcut, or the installed
@@ -25,6 +25,13 @@ Running a newer downloaded setup updates the installation (the disc image is ask
 **Linux.** `opuc1-recomp-setup-x86_64.AppImage` / `-aarch64.AppImage`, same flow in the terminal.
 **macOS.** `opuc1-recomp-setup.pkg` installs a setup app that runs the same flow in Terminal.
 
+**Supported discs.** PAL `ROUPAF` (revision 0) and Japanese `ROUJAF` (revision 1), each one checked by its
+pinned `main.dol` SHA-256 (one `projects/*/recomp.yml` per release; the release is picked by game ID and disc revision).
+Every setup reads the image itself (`Opuc1Recomp.Setup.Common/Disc/`): ISO/GCM (also split `.iso.1` / `.part1.iso`),
+RVZ (uncompressed, Zstandard, bzip2, LZMA, LZMA2), WIA (uncompressed, bzip2, LZMA, LZMA2), GCZ (any block size), CISO,
+WBFS (single-disc, also split `.wbf1`) and legacy NKit `.nkit.iso` / `.nkit.gcz`, which extract to the same files as the clean disc. The Linux/macOS
+host also has `disc-info --game IMAGE` and `extract-disc --game IMAGE --out DIR`.
+
 The game reads the Wii system settings (`SYSCONF`, NAND `/shared2/sys/SYSCONF`) during boot and takes its language
 from them (IPL.LNG). Every setup run (install, update, repair) installs the SYSCONF into the NAND the runtime uses and
 replaces the one there: from `--sysconf`, else one found in a Dolphin user folder. When neither exists, the guided
@@ -33,7 +40,9 @@ English). Setup then writes a SYSCONF with the defaults of a fresh Dolphin NAND 
 (`SysconfFile.CreateDefault`); it leaves out the items that belong to one console (paired remotes, nickname, country,
 parental control, network). Unattended installs pass `--language <en|de|fr|es|it>` for the same; it is ignored when a
 SYSCONF file is given or found. An unattended run with none of these has nothing to install and leaves the NAND's
-SYSCONF as it is; without any SYSCONF the game starts in English. That NAND is the one both episodes share
+SYSCONF as it is; without any SYSCONF the game starts in English. The Japanese release (`ROUJAF`, Japanese text only)
+is different there: when the NAND has no SYSCONF, setup writes a Japanese one (IPL.LNG 0) instead of leaving it out,
+and it never replaces an existing one on its own, so the PAL game sharing the NAND keeps its language. That NAND is the one both episodes share
 (`%LOCALAPPDATA%\One Piece Unlimited Recompilation\NAND`), so Episode 2 finds the Episode 1 save; Config.toml stays
 in the episode's own folder.
 
@@ -62,7 +71,7 @@ diagnostics go to stderr. `--check-products` prints a `products` line with `game
 <install>\opuc1-recomp-setup.exe     the launcher (shortcut target) and uninstaller
 <install>\game\opuc1-recomp.exe      the compiled game, its DLLs, dsp_coef.bin, build-fingerprint.json
 <install>\game\assets\DATA\          the extracted disc (the runtime's dvd_root)
-<install>\Toolkit\                   translator, LLVM-MinGW, CMake, Ninja, nodtool          (only if kept)
+<install>\Toolkit\                   translator, LLVM-MinGW, CMake, Ninja                   (only if kept)
 <install>\BuildWorkspace\            runtime and aurora sources, pinned dependencies, caches (only if kept)
 <install>\install-state.json, toolkit-state.json, payload-manifest.json, licenses\
 ```
@@ -102,7 +111,7 @@ release gate. It is packed by the host itself (`--pack-payload`) as xz-compresse
 files stored once, which needs `xz.exe` on the build machine (Git for Windows ships one; or pass `-XzPath`). The setup
 decodes xz on its own (`XzDecoderStream.cs`), so players need nothing installed, and the build ends by unpacking the
 finished exe and comparing it with the staged payload byte for byte (`--verify-payload`). Linux: `bash launcher/build-appimage.sh` (also needs `clang` and `zlib1g-dev` for Native AOT).
-The AppImage holds only the setup binary and `payload.tar.xz` (toolchain, precompiled package, translator, nodtool,
+The AppImage holds only the setup binary and `payload.tar.xz` (toolchain, precompiled package, translator,
 workspace sources as one xz stream); AppRun unpacks it once per version with `opuc1-recomp-setup unpack-payload`
 into `~/.local/share/One Piece Unlimited Recompilation Episode 1/workspace`.
 macOS: `launcher/macos/build-setup-pkg.command` (see the script header for the inputs). The setup is packed once as
@@ -136,10 +145,10 @@ list, build step ids).
 
 | Path | What |
 |---|---|
-| `Opuc1Recomp.Setup.Common/` | shared by all hosts: runtime Config.toml editing, portable root, progress protocol, nodtool, product icon from the save banner, SYSCONF seeding, names |
+| `Opuc1Recomp.Setup.Common/` | shared by all hosts: runtime Config.toml editing, portable root, progress protocol, disc image reading (`Disc/`), product icon from the save banner, SYSCONF seeding, names |
+| `Opuc1Recomp.Setup.Common/Disc/` | the setup's own disc reader, ported from [nod](https://github.com/encounter/nod) v2.0.0-alpha.10 (MIT): ISO/GCM (also split), CISO, GCZ (any block size), WBFS, WIA and RVZ (none, bzip2, LZMA, LZMA2, Zstandard), Wii partition decryption, and the `nodtool extract` layout; plus legacy Wii NKit images (`.nkit.iso`, `.nkit.gcz`), whose compacted layout is restored as [NKit](https://github.com/Nanook/NKit) (MIT) decodes it, so they extract to the clean disc's files |
 | `Opuc1Recomp.Setup.Windows/` | Windows host: guided setup, install/repair/uninstall transactions, launch, self-tests |
 | `Opuc1Recomp.Setup.Linux/` | Linux and macOS host |
-| `Opuc1Recomp.Setup.Common.Cli/` | packaging-time helper that fetches the pinned nodtool |
 | `LocalBuild.ps1`, `NativeBuildFlags.ps1` | the translate-and-compile run inside an installation (Windows) |
 | `local-build.sh`, `local-build-macos.command` | the same for Linux and macOS |
 | `Build-Installer.ps1`, `PayloadPruning.ps1`, `build-appimage.sh`, `macos/` | release packaging (`PayloadPruning.ps1`: what the Windows payload leaves out) |

@@ -1,0 +1,24 @@
+{
+  "sdkRange": [
+    "80235c88",
+    "802c7c84"
+  ],
+  "starts": 17884,
+  "named": 1430,
+  "bySrc": {
+    "pattern": 72,
+    "fixed": 5,
+    "manual": 234,
+    "dsy": 1119
+  },
+  "sdkNamed": 1119,
+  "sdkAmbiguousNames": 50,
+  "dataPointerSeeds": 3281,
+  "codeConstantSeeds": 427,
+  "families": {
+    "_save_fpr_": "80263370",
+    "_rest_fpr_": "802633bc",
+    "_save_gpr_": "80263408",
+    "_rest_gpr_": "80263454"
+  }
+}

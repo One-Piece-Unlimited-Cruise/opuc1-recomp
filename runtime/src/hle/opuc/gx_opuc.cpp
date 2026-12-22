@@ -12,7 +12,7 @@ extern "C" void GX__FinishInterruptHandler_8016ed94();
 
 namespace {
 // GXSetDrawDoneCallback (80293368) stores the callback here (r13-0x51dc); GX worker batch 2026-11-22.
-constexpr uint32_t kGxDrawDoneCallbackAddr = 0x8068ACC4u;
+const uint32_t kGxDrawDoneCallbackAddr = MKW_GADDR(8068ACC4);
 }
 
 // GXSetDrawDone (802930e4): the SDK writes BP 0x45000002 and returns; the GPU's PE "finish" interrupt later runs

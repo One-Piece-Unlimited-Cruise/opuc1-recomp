@@ -31,7 +31,7 @@
 
 namespace {
 
-constexpr uint32_t kSwapFramePtrAddr = 0x8068B090u;  // r13-0x4E10: frame pointer of the switched-out side
+const uint32_t kSwapFramePtrAddr = MKW_GADDR(8068b090);  // r13-0x4E10: frame pointer of the switched-out side
 constexpr uint32_t kFrameSize = 0x1A0u;
 constexpr uint32_t kMarker = 0x4F50434Fu;            // 'OPCO' at frame+8 (where the real frame keeps the PC)
 constexpr std::size_t kCoroutineHostStack = 1u << 20;
