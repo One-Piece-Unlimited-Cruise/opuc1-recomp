@@ -85,7 +85,7 @@ extern "C" int32_t NANDInit_HLE(void) {
     // NANDHomeDir is at 0x80346D20 (from ESP_GetDataDir output)
     WriteGuestNandPath(MKW_GADDR(8060CFA0 /*mkw:80346D20*/), CurrentNandDataDir());
     // OPUC: NANDInit (802bb610) also copies the home dir into NAND_currentDir (0x805B7760).
-    WriteGuestNandPath(kOpucNandCurrentDirAddress, CurrentNandDataDir());
+    WriteGuestNandPath(OpucNandCurrentDirAddress(), CurrentNandDataDir());
 
     // Mark NAND as initialized (0x80386848 = 2)
     Memory::Write32(MKW_GADDR(8068ADC8 /*mkw:80386848*/), 2);

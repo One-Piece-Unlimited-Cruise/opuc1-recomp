@@ -87,7 +87,9 @@ uint32_t CurrentMkwTitleIdLo();
 std::string CurrentNandDataDir();
 // OPUC: the guest SDK working directory (NAND_currentDir 0x805B7760), falling back to the data dir.
 std::string CurrentNandWorkingDir();
-inline const uint32_t kOpucNandCurrentDirAddress = MKW_GADDR(805B7760);
+// A function, not an `inline const` variable: another file's startup initializer that copied such a variable could read 0
+// (start-up order), and relative NAND paths would resolve wrongly.
+inline uint32_t OpucNandCurrentDirAddress() noexcept { return MKW_GADDR(805B7760); }
 const std::filesystem::path& GetNandBasePath();
 std::filesystem::path TranslateNandPath(const char* wiiPath);
 

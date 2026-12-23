@@ -1,4 +1,5 @@
 #include "hle_stubs.h"
+extern "C" void DVD_HLE_DrainCompletions();
 #include "memory.h"
 #include "abi_bridge.h"
 #include "guest_interrupt_context.h"
@@ -335,6 +336,8 @@ void AdvanceRetrace(CpuContext* ctx, Clock::time_point retraceStamp, bool servic
     }
 
     if (ctx) {
+        // Queued DVD read completions (storage/dvd.cpp) arrive at least once a frame, as the drive's interrupt would.
+        DVD_HLE_DrainCompletions();
         ctx->gpr[3] = retraceValue;
         if (preCb) {
             InvokeIndirectCpu(preCb, ctx);
