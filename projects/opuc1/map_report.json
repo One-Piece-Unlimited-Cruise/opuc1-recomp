@@ -1,5 +1,10 @@
 {
-  "starts": 18670,
+  "sdkRange": [
+    "8026a000",
+    "80300000"
+  ],
+  "starts": 17954,
+  "thunkRunSeeds": 0,
   "named": 6337,
   "bySrc": {
     "pattern": 72,
@@ -10,8 +15,10 @@
   },
   "sdkNamed": 1097,
   "sdkAmbiguousNames": 50,
-  "dataPointerSeeds": 3273,
-  "codeConstantSeeds": 306,
+  "dataPointerSeeds": 2525,
+  "codeConstantSeeds": 338,
+  "switchTableWords": 5147,
+  "excluded": [],
   "families": {
     "_save_fpr_": "8029807c",
     "_rest_fpr_": "802980c8",

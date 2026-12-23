@@ -3,6 +3,20 @@
 The hand-off between sessions. Read this first; update it last. One iteration of the loop is described in
 [LOOP.md](LOOP.md). Measured numbers live in the metrics block below (rewritten by `node programs/Recomp/tools/status.mjs`).
 
+**Fixes and tools shared between the recompilations (2026-12-23).** Async DVD reads complete on a later drain (`DVD_HLE_DrainCompletions`: every VI retrace, `DVDGetDriveStatus`,
+  `DVDGetCommandBlockStatus`; `DVDCancel` / `DVDCancelAsync` answer a queued read with -3), so the read's block stays BUSY after the call
+  as on the console (`hle/opuc/dvd_opuc.cpp`). aurora joins vertically adjacent texture copies of one frame (stitched EFB copies) and keeps undrawn edge pixels out of copies at
+  fractional scales (`map_copy_src_rect`).
+  The fatal-error dialog names the run's log folder.
+  Also: `AIStopDMA` stops the AI DMA callbacks, a once-per-frame yield in the `GXSetDrawDone` HLE
+  (`OPUC_HLE_FRAME_YIELD=0` turns it off), and the NAND current-directory address is a function.
+- `tools/build-function-map.mjs` is now one file for all Wii recompilations: finds `stwu` prologues (the old signed compare
+  never matched), recognises switch tables by their dispatch code, tells vtables from switch tables, adds runs of `li; b`
+  thunks and reads CRLF inputs. ROUPAF went from 18,670 to 17,954 starts: 748 case labels are no longer functions; the thunks
+  801B6A70-801B6D04 are, so their `native_entries.tsv` rows are gone.
+- New: `tools/find-functions.mjs`, `tools/dol-match.mjs`, `run.ps1 -FreshSave` / `-ShotOnRequest` with `SHOT=<name>` in
+  `OPUC_INPUT_SCRIPT`, `OPUC_AUDIO_DUMP=<path>`, `OPUC_TRACE_TEX=1` lines for texture copies.
+
 **Japanese release, disc revision 1 (2026-12-21).** `projects/opuc1-jp-rev1/` translates NTSC-J `ROUJAF` revision 1
 (main.dol 5,432,128 bytes, older RVL SDK; `project.disc_revision: 1`). The runtime keeps naming guest addresses by their
 ROUPAF address: `tools/release-port.mjs --release opuc1-jp-rev1` writes `address_map.tsv` (manual rows in
