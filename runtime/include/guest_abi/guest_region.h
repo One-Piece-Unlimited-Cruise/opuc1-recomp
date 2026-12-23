@@ -59,9 +59,11 @@ struct Facts {
 };
 
 // The canonical release, PAL ROUPAF: game code 'ROUP' (title id 00010000-524F5550), title IOS53, MEM1 arena lo 0x806A29C0
-// (the static __ArenaLo constant of OSInit, 8026b410), VI tv format 1 (PAL), .ctors 0x804FFC00 (DOL data section 2),
+// (the static __ArenaLo constant of OSInit, 8026b410), .ctors 0x804FFC00 (DOL data section 2),
 // bss 0x805E8040 + 0xA8968. Source: vault entities/main-dol-layout.
-inline constexpr Facts kPal = {"ROUPAF", 0u, 0x524F5550u, 1u, 0x806A29C0u, "EUR", "RVL-001(EUR)", "LEH", "PAL", "EU",
+// VI tv format 5 (VI_EURGB60): a PAL Wii set to 60 Hz, which is also what SCGetEuRgb60Mode answers (hle/sc.cpp). The game's
+// ChooseRenderMode 804E8640 then takes its own PAL 60 Hz mode; with 0 (the old VIInit seed) it took the NTSC one.
+inline constexpr Facts kPal = {"ROUPAF", 0u, 0x524F5550u, 5u, 0x806A29C0u, "EUR", "RVL-001(EUR)", "LEH", "PAL", "EU",
                                0x804FFC00u, 0x806909A8u, 0x41460100u, 0xB0u, true, 0x0035161Fu};
 // NTSC-J ROUJAF revision 1 (disc header byte 7 = 1; the DATA partition's boot.bin says 0): title id 00010000-524F554A,
 // title IOS33 (TMD 0x184 = 0x0000000100000021; v3091 assumed, OSInit compares only the major), VI tv format 0 (NTSC),
