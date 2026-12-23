@@ -20,7 +20,7 @@ The hand-off between sessions. Read this first; update it last. One iteration of
 - Uninstall keeps the settings and the NAND when they lie inside the install folder.
 - New here: files the game writes to the NAND's `/tmp` are not forced onto the disk until `NANDMove` takes them out of it, and
   `tools/release-port.mjs` reads `address_overrides.tsv` with Windows line endings (it silently ignored every row).
-- Not ported yet: OPGA's controls page, button icons and controller files.
+- The controls page and button icons followed the same day ("Controls can be changed, for every device" below). Not ported yet: OPGA's controller files.
 
 **SDK behaviour checked against this game's code (2026-12-23).** `OSCreateThread` fills the FP registers of a new thread with -1
 (0x100 bytes each, both releases), not 0. `NANDSafeOpenAsync` marks the file with open flag 5 and a safe close always stores 4. PAL
