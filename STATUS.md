@@ -159,6 +159,20 @@ state 3 (launch ≈ 55 s), and `S3@40:PLUS` opens the pause.
 
 ## Known facts and decisions
 
+**Controls can be changed, for every device (2026-12-23).** The keyboard, the mouse and every gamepad are bound to actions
+(`runtime/src/op_controls.cpp`), not to Wii buttons. `runtime/src/input_mapping.cpp` holds the bindings (Config.toml `[keyboard]` and
+`[gamepad_<kind>]`), `controls_page.cpp` the F10 > Controls page, `button_icons.cpp` the pictures. The keyboard and mouse layout
+is the old one; the gamepad layouts are new (left stick moves, right stick turns the camera).
+- `pc_pictures.cpp` draws the bound inputs into places that `tools/pcart_gen` records per picture, and redraws the pictures in the
+  game's memory when a binding or the device in use changes.
+- `tools/button-icons/gen.cs -- unlimited` draws the icon sheet (`runtime/src/button_icons.inc`, a PNG in the program): keys,
+  mouse, Xbox, PlayStation, GameCube, Switch, Joy-Con and Steam inputs. The sheet, the action table and the four files above are the same in the three Unlimited recompilations.
+- Moving an input takes it from any action that could not use it any more (`Conflict` in `input_mapping.cpp`); an input written into
+  Config.toml by hand leaves the first layout's place the same way.
+- `[game] button_icons` fixes one kind of picture; `"wii"` keeps the game's own, from their next load on.
+- Tests: `RECOMP_VIRTUAL_PADS=<type>,...` plugs in emulated pads with the real USB ids (`virtual_pads.h`); the input script takes
+  `PAD<n>_<input>` and `UI_<widget>` for the page (`controls_page.h`). What SDL's drivers do with a real pad is not covered.
+
 - In-game text of our additions in the game's language (2026-12-13, `hle/opuc/opuc_lang.h`): the pause Cheats / Debug
   buttons, both lists, Debug > AI's pause rows, the Items count window and the PC fishing messages follow the language
   the game runs in (en / fr / de / it / es). `OpucLang::Game()` reads Project+0xC through Project* at 0x8068A2C0
